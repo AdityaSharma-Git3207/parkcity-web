@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { onMotionReady } from "@/lib/motion";
+import { registerSmoothScroll } from "@/lib/smooth-scroll";
 
 /**
  * Same setup as the OmnyKaa site:
@@ -49,6 +50,7 @@ export function SmoothScroll() {
           easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         });
 
+        registerSmoothScroll(lenis);
         lenis.on("scroll", ScrollTrigger.update);
         const tick = (time: number) => lenis.raf(time * 1000);
         gsap.ticker.add(tick);
@@ -80,7 +82,10 @@ export function SmoothScroll() {
         };
 
         const handleMotionChange = (event: MediaQueryListEvent) => {
-          if (event.matches) lenis.destroy();
+          if (event.matches) {
+            registerSmoothScroll(null);
+            lenis.destroy();
+          }
         };
 
         // Capture phase: runs before next/link's own click handler (React's
@@ -93,6 +98,7 @@ export function SmoothScroll() {
           document.removeEventListener("click", handleAnchorClick, true);
           reduceMotion.removeEventListener("change", handleMotionChange);
           gsap.ticker.remove(tick);
+          registerSmoothScroll(null);
           lenis.destroy();
         };
       });
