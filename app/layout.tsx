@@ -5,6 +5,8 @@ import { site, siteUrl } from "@/lib/site";
 import { Navbar } from "@/components/sections/Navbar";
 import { Footer } from "@/components/sections/Footer";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
+import { WaitlistRoot } from "@/components/waitlist/WaitlistRoot";
+import { hasDownload } from "@/lib/config";
 import "./globals.css";
 
 // Display font, self-hosted at build time by next/font. One weight only:
@@ -68,6 +70,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Navbar />
         <div className="flex-1">{children}</div>
         <Footer />
+        {/* "Join waitlist" buttons open the waitlist form. Not rendered when
+            the APK link is set: those buttons are plain download links. */}
+        {!hasDownload && <WaitlistRoot />}
       </body>
     </html>
   );

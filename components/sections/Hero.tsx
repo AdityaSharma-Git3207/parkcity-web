@@ -1,7 +1,4 @@
-import Link from "next/link";
-import { ArrowDownRight } from "lucide-react";
 import { content } from "@/lib/content";
-import { hasDownload } from "@/lib/config";
 import { DownloadButton } from "@/components/ui/DownloadButton";
 import { HeroLot } from "@/components/scenes/HeroLot";
 import { HeroMotion } from "@/components/scenes/HeroMotion";
@@ -31,25 +28,12 @@ export function Hero() {
           <span className="hero-line block text-green-deep">{hero.titleLines[1]}</span>
         </h1>
 
-        <div className="hero-fade mt-8 grid gap-8 md:mt-12 md:grid-cols-[minmax(0,34rem)_auto] md:items-end md:justify-between">
+        {/* Subline left, the ticket button right. From md the two share a
+            centre line (items-center); phones stack them. */}
+        <div className="hero-fade mt-8 grid gap-8 md:mt-12 md:grid-cols-[minmax(0,34rem)_auto] md:items-center md:justify-between">
           <p className="text-lead text-ink-muted">{hero.subtitle}</p>
-
-          <div className="flex flex-col items-start gap-4 md:items-end">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              <DownloadButton />
-              <Link
-                href={hero.secondaryHref}
-                className="group inline-flex h-14 items-center gap-2 font-semibold text-ink underline-offset-8 hover:underline"
-              >
-                {hero.secondaryCta}
-                <ArrowDownRight
-                  aria-hidden="true"
-                  size={18}
-                  className="text-green-deep transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
-                />
-              </Link>
-            </div>
-            <p className="caps text-ink-muted">{hasDownload ? hero.availableNote : hero.comingSoonNote}</p>
+          <div data-hero-cta="" className="flex md:justify-end">
+            <DownloadButton block look="ticket" />
           </div>
         </div>
       </div>

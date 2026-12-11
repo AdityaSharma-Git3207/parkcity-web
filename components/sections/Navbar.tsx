@@ -28,10 +28,12 @@ export function Navbar() {
   // Small drift only: the CTA sits inside the pill.
   useMagnetic(ctaRef, { strength: 0.25, max: 6 });
 
-  // The CTA scrolls to the exit ticket, which holds the real APK / waitlist
-  // link. Same-page hash, so SmoothScroll glides there with Lenis (native
-  // jump with reduced motion).
+  // APK state: the CTA scrolls to the exit ticket, which holds the real link
+  // (SmoothScroll glides there with Lenis; native jump with reduced motion).
+  // Waitlist state: with JavaScript it opens the "Take a ticket" form
+  // (WaitlistRoot); without, the same href still lands on the ticket's mailto.
   const ctaHref = "/#download";
+  const waitlist = hasDownload ? undefined : "";
   const ctaLabel = hasDownload ? nav.cta : download.navComingSoon;
 
   // Scroll state, active section and theme, measured once per frame.
@@ -168,6 +170,7 @@ export function Navbar() {
             <Link
               ref={ctaRef}
               href={ctaHref}
+              data-waitlist={waitlist}
               className="caps hidden h-10 items-center rounded-full bg-green px-5 text-white transition-colors duration-300 hover:bg-green-deep sm:inline-flex"
             >
               {ctaLabel}
@@ -175,6 +178,7 @@ export function Navbar() {
 
             <button
               ref={toggleRef}
+              id="nav-menu-toggle"
               type="button"
               onClick={() => setOpen((value) => !value)}
               aria-expanded={open}
@@ -214,6 +218,10 @@ export function Navbar() {
             <Link
               href={ctaHref}
               onClick={closeMenu}
+              data-waitlist={waitlist}
+              // The menu is closed by the time the form closes, so focus
+              // returns to the menu button instead of this hidden link.
+              data-waitlist-return={waitlist === undefined ? undefined : "nav-menu-toggle"}
               className="caps flex items-center justify-center rounded-full bg-green px-5 py-4 text-white transition-colors hover:bg-green-deep"
             >
               {ctaLabel}

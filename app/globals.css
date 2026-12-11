@@ -616,3 +616,616 @@ section[tabindex="-1"]:focus {
 .faq-stub summary::-webkit-details-marker {
   display: none;
 }
+
+/* ------------------------------------------------------------------------
+ * Waitlist: "Take a ticket" (components/waitlist/WaitlistDialog.tsx)
+ *
+ * Native <dialog>. The dialog box fills the viewport (so a click on the dim
+ * area around the sheet is a click on the dialog itself) and lays out the
+ * sheet: a bottom sheet on phones, centred from 640px.
+ * Motion: transform and opacity only, and only without reduced motion.
+ * --------------------------------------------------------------------- */
+dialog.waitlist {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  overflow: hidden;
+}
+dialog.waitlist[open] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+@media (min-width: 640px) {
+  dialog.waitlist[open] {
+    align-items: center;
+  }
+}
+/* Night at 64%. Literal colour: ::backdrop can't read custom properties in
+   every supported browser. */
+dialog.waitlist::backdrop {
+  background: rgb(20 18 14 / 0.64);
+}
+
+/* The page behind never scrolls while the form is open. Tied to the open
+   state itself, so it can't outlive the dialog. (Lenis is also stopped:
+   lib/smooth-scroll.ts.) Where scrollbars take space (Windows), the body is
+   padded by the scrollbar's width (--wl-sbw, measured on open) so the page
+   doesn't shift sideways. Not scrollbar-gutter: that would also shrink the
+   dialog and leave an undimmed strip at the edge. */
+html:has(dialog.waitlist[open]) {
+  overflow: hidden;
+}
+html:has(dialog.waitlist[open]) body {
+  padding-right: var(--wl-sbw, 0px);
+}
+
+/* Focus rings on the dark machine; the cream ticket keeps green-deep. */
+.wl-machine :focus-visible {
+  outline-color: var(--color-green-bright);
+}
+
+/* Ticket edges. Perforation = the stub's 2px dashed top border, centre line
+   1px below the stub's top edge. Both pieces cut their half-bites around
+   that same centre: the body's bottom corners and the stub's top corners. */
+.wl-cut-bottom {
+  --cut-r: 12px;
+  mask-image:
+    radial-gradient(circle at 0 calc(100% + 1px), transparent var(--cut-r), #000 calc(var(--cut-r) + 0.5px)),
+    radial-gradient(circle at 100% calc(100% + 1px), transparent var(--cut-r), #000 calc(var(--cut-r) + 0.5px));
+  mask-composite: intersect;
+}
+.wl-cut-top {
+  --cut-r: 12px;
+  mask-image:
+    radial-gradient(circle at 0 1px, transparent var(--cut-r), #000 calc(var(--cut-r) + 0.5px)),
+    radial-gradient(circle at 100% 1px, transparent var(--cut-r), #000 calc(var(--cut-r) + 0.5px));
+  mask-composite: intersect;
+}
+
+/* Bay tiles (role and city radios): side and back lines like a parking bay. */
+.wl-bay {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: 0.75rem 0.375rem;
+  border: 2px solid var(--color-line-strong);
+  border-bottom-color: transparent;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: var(--color-surface-muted);
+  color: var(--color-ink);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.wl-bay.flex-row {
+  flex-direction: row;
+}
+.wl-bay:hover {
+  border-color: var(--color-ink-muted);
+  border-bottom-color: transparent;
+}
+.wl-bay:has(input:checked) {
+  background: var(--color-green-soft);
+  border-color: var(--color-green);
+  border-bottom-color: transparent;
+  color: var(--color-green-deep);
+}
+.wl-bay:has(input:focus-visible) {
+  outline: 3px solid var(--color-green-deep);
+  outline-offset: 3px;
+}
+.wl-bay-check {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 999px;
+  background: var(--color-green);
+  color: var(--color-white);
+  opacity: 0;
+  scale: 0.5;
+  transition:
+    opacity 0.2s,
+    scale 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.wl-bay:has(input:checked) .wl-bay-check {
+  opacity: 1;
+  scale: 1;
+}
+
+/* ---- The machine (static look; works the same with reduced motion) ---- */
+.wl-sheet {
+  border: 1px solid var(--color-night-line);
+  /* top highlight: light catching the machine's top edge */
+  background-image: linear-gradient(var(--color-night-muted-surface), var(--color-night-surface) 9rem);
+}
+.wl-display {
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / 0.65),
+    0 1px 0 rgb(255 255 255 / 0.05);
+}
+.wl-display-text {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-green-bright);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--color-green-bright) 55%, transparent);
+}
+/* Display text pairs (first → second): without motion only the second
+   ("Fill in your ticket", "Barrier open") shows. */
+.wl-show-first {
+  opacity: 0;
+}
+.wl-led {
+  box-shadow: 0 0 8px var(--color-green-bright);
+}
+.wl-lamp {
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / 0.65),
+    0 0 0 3px var(--color-night-line);
+}
+.wl-lamp::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 999px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-champagne) 60%, transparent), transparent 68%);
+  opacity: 0;
+  pointer-events: none;
+}
+.wl-hazard {
+  background: repeating-linear-gradient(-45deg, var(--color-night-gold) 0 7px, var(--color-night) 7px 14px);
+  opacity: 0.85;
+}
+.wl-bezel {
+  background: linear-gradient(var(--color-night-line), var(--color-night-muted-surface));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 2px 4px rgb(0 0 0 / 0.4);
+}
+.wl-slot {
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.75);
+}
+.wl-heat {
+  opacity: 0;
+  box-shadow: 0 0 6px var(--color-champagne);
+}
+.wl-screw {
+  position: relative;
+  width: 0.625rem;
+  height: 0.625rem;
+  flex: none;
+  border-radius: 999px;
+  background: var(--color-night-line);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
+}
+.wl-screw::after {
+  content: "";
+  position: absolute;
+  inset: 4px 1px;
+  border-radius: 1px;
+  background: var(--color-night);
+  rotate: 45deg;
+}
+/* Shadow cast by the slot on the paper just below it. */
+.wl-paper-shade {
+  background: linear-gradient(rgb(0 0 0 / 0.32), transparent);
+}
+/* Scrollbar in machine colours; reserved on both sides so the ticket stays
+   centred under the slot where scrollbars take space. */
+.wl-paper {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-night-line) transparent;
+  scrollbar-gutter: stable both-edges;
+}
+
+/* Success. The stamp is centred on its anchor point (left/top) and turned;
+   the barrier rests lifted; the torn stub is gone. */
+.wl-stamp {
+  translate: -50% -50%;
+  rotate: -8deg;
+}
+.wl-stamp::after {
+  /* ink ring that spreads on impact */
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--color-green-deep);
+  border-radius: 10px;
+  opacity: 0;
+  pointer-events: none;
+}
+.wl-done .ticket-arm {
+  rotate: -72deg;
+}
+.wl-torn[data-torn] {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wl-torn {
+    visibility: hidden;
+  }
+}
+
+/*
+ * Motion. Opening timeline (seconds after showModal):
+ *   0.00-0.50  page dims
+ *   0.00-0.80  machine rises (phones) / settles in (desktop)
+ *   0.45-0.95  display flickers on: "Printing ticket"; lamp glows
+ *   0.70-2.60  heat line on, LED blinks; paper feeds out in four steps
+ *              like a thermal printer, overshoots 10px and settles
+ *   2.45-2.60  cutter flash on the slot
+ *   2.60-3.05  display flickers to "Fill in your ticket"
+ * Success timeline:
+ *   0.00-0.45  display flickers on: "Ticket saved"
+ *   0.30-1.15  stamp drops and lands; ink ring spreads; ticket thumps
+ *   1.20-2.40  stub stretches at the perforation, tears, falls away
+ *   2.00-3.00  display flickers to "Barrier open"; barrier lifts
+ */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.waitlist[open]::backdrop {
+    animation: wl-fade 0.5s ease-out;
+  }
+  dialog.waitlist[open] .wl-sheet {
+    animation: wl-sheet-up 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  dialog.waitlist[open] .wl-lamp::after {
+    animation: wl-lamp 1.9s ease-in-out 0.5s;
+  }
+  dialog.waitlist[open] .wl-led {
+    animation: wl-led 0.24s steps(1, end) 0.7s 8;
+  }
+  dialog.waitlist[open] .wl-heat {
+    animation: wl-heat 1.9s linear 0.7s;
+  }
+  dialog.waitlist[open] .wl-print {
+    animation: wl-print 1.75s linear 0.75s backwards;
+  }
+  /* States after the first submit (key changes remount the text). */
+  dialog.waitlist[open] .wl-display[data-state] .wl-display-text {
+    animation: wl-flicker 0.45s steps(1, end) backwards;
+  }
+  dialog.waitlist[open] .wl-display[data-state="intro"] .wl-display-text {
+    animation: wl-flicker 0.5s steps(1, end) 0.45s backwards;
+  }
+  dialog.waitlist[open] .wl-display[data-state="intro"] .wl-show-first {
+    animation:
+      wl-flicker 0.5s steps(1, end) 0.45s backwards,
+      wl-hold-then-hide 2.6s steps(1, end) both;
+  }
+  dialog.waitlist[open] .wl-display[data-state="intro"] .wl-show-second {
+    animation:
+      wl-hide-then-show 2.6s steps(1, end) both,
+      wl-flicker 0.45s steps(1, end) 2.6s backwards;
+  }
+  dialog.waitlist[open] .wl-display[data-state="sending"] .wl-led {
+    animation: wl-led 0.24s steps(1, end) infinite;
+  }
+  /* "Ticket saved" while the stamp lands, "Barrier open" as the arm lifts. */
+  dialog.waitlist[open] .wl-display[data-state="done"] .wl-show-first {
+    animation:
+      wl-flicker 0.45s steps(1, end) backwards,
+      wl-hold-then-hide 2s steps(1, end) both;
+  }
+  dialog.waitlist[open] .wl-display[data-state="done"] .wl-show-second {
+    animation:
+      wl-hide-then-show 2s steps(1, end) both,
+      wl-flicker 0.5s steps(1, end) 2s backwards;
+  }
+  .wl-spin {
+    animation: wl-spin 0.9s linear infinite;
+  }
+
+  /* Success */
+  .wl-done .wl-stamp {
+    animation: wl-stamp 0.85s cubic-bezier(0.2, 0.9, 0.25, 1) 0.3s backwards;
+  }
+  .wl-done .wl-stamp::after {
+    animation: wl-ink 0.7s ease-out 0.68s;
+  }
+  .wl-done {
+    animation: wl-thump 0.4s ease-out 0.66s;
+  }
+  .wl-torn {
+    transform-origin: 100% 0;
+    animation: wl-tear 1.2s cubic-bezier(0.5, 0, 0.75, 0.35) 1.2s forwards;
+  }
+  .wl-done .ticket-arm {
+    animation: wl-lift 1s cubic-bezier(0.34, 1.56, 0.64, 1) 2s backwards;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 640px) {
+  dialog.waitlist[open] .wl-sheet {
+    animation-name: wl-sheet-in;
+  }
+}
+
+@keyframes wl-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wl-sheet-up {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes wl-sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 48px;
+    scale: 0.96;
+  }
+}
+@keyframes wl-flicker {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.8;
+  }
+  35% {
+    opacity: 0.15;
+  }
+  55% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes wl-hold-then-hide {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes wl-hide-then-show {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes wl-lamp {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  45%,
+  75% {
+    opacity: 1;
+  }
+  30%,
+  60%,
+  90% {
+    opacity: 0.35;
+  }
+}
+@keyframes wl-led {
+  0% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+/* Heat line: on while printing, flickering with each feed step, then a
+   bright cutter flash at the end. */
+@keyframes wl-heat {
+  0% {
+    opacity: 0;
+  }
+  5% {
+    opacity: 0.85;
+  }
+  22% {
+    opacity: 0.4;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  48% {
+    opacity: 0.4;
+  }
+  56% {
+    opacity: 0.9;
+  }
+  74% {
+    opacity: 0.4;
+  }
+  88% {
+    opacity: 0.6;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* Four feeds with short pauses, like a printer, then a 10px overshoot. */
+@keyframes wl-print {
+  0% {
+    translate: 0 -100%;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  19% {
+    translate: 0 -76%;
+  }
+  26% {
+    translate: 0 -76%;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  45% {
+    translate: 0 -51%;
+  }
+  52% {
+    translate: 0 -51%;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  71% {
+    translate: 0 -26%;
+  }
+  77% {
+    translate: 0 -26%;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  93% {
+    translate: 0 10px;
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes wl-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+/* The stamp drops from above, turning, lands hard and rocks once. */
+@keyframes wl-stamp {
+  0% {
+    opacity: 0;
+    scale: 2.4;
+    rotate: -20deg;
+  }
+  45% {
+    opacity: 1;
+    scale: 0.9;
+    rotate: -7deg;
+  }
+  65% {
+    scale: 1.04;
+    rotate: -8.5deg;
+  }
+  82% {
+    scale: 0.99;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+    rotate: -8deg;
+  }
+}
+@keyframes wl-ink {
+  0% {
+    opacity: 0.55;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.35;
+  }
+}
+@keyframes wl-thump {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  30% {
+    translate: 0 3px;
+  }
+}
+/* The stub stretches at the perforation, gives, then falls away. */
+@keyframes wl-tear {
+  0% {
+    rotate: 0deg;
+    translate: 0 0;
+    opacity: 1;
+  }
+  18% {
+    rotate: 1.5deg;
+    translate: 0 1px;
+  }
+  30% {
+    rotate: 0.8deg;
+    translate: 0 1px;
+  }
+  45% {
+    rotate: 4deg;
+    translate: 2px 4px;
+    opacity: 1;
+  }
+  100% {
+    rotate: 14deg;
+    translate: 10px 120px;
+    opacity: 0;
+  }
+}
+@keyframes wl-lift {
+  from {
+    rotate: 0deg;
+  }
+}
+
+/* ------------------------------------------------------------------------
+ * Hero CTA: the ticket button (DownloadButton look="ticket").
+ * --------------------------------------------------------------------- */
+/* Notches centred on the stub's perforation: stub 3.5rem wide, its 2px
+   dashed right border's centre line 1px inside. */
+.cta-ticket {
+  --cut-x: calc(3.5rem - 1px);
+  --cut-r: 7px;
+}
+/* The mask clips an outline, so the ring goes on the wrapper. */
+.cta-ticket:focus-visible {
+  outline: none;
+}
+.cta-ticket-wrap:has(.cta-ticket:focus-visible) {
+  outline: 3px solid var(--color-green-deep);
+  outline-offset: 3px;
+  border-radius: 17px;
+}
+/* A sheen that sweeps across the ticket on hover. */
+.cta-sheen {
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.22), transparent);
+  translate: -110% 0;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cta-ticket:hover .cta-sheen,
+  .cta-ticket:focus-visible .cta-sheen {
+    animation: cta-sheen 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes cta-sheen {
+  0% {
+    translate: -110% 0;
+    opacity: 1;
+  }
+  100% {
+    translate: 320% 0;
+    opacity: 1;
+  }
+}

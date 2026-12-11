@@ -36,7 +36,7 @@ export function Exit() {
               </div>
               <p className="mt-6 max-w-[34rem] text-body leading-relaxed text-ink-muted md:mt-8">{state.body}</p>
               <div className="mt-6">
-                <DownloadButton />
+                <DownloadButton block />
               </div>
               <p className="mt-4 max-w-[34rem] text-small text-ink-muted">{state.note}</p>
             </div>

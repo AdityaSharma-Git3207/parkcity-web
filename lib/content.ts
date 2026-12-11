@@ -42,10 +42,6 @@ export const content = {
     titleLines: ["Circle less.", "Park sooner."],
     subtitle:
       "ParkCity shows parking near where you're going. Every spot shows how well it's confirmed, and free slots appear when a spot shares them. Free for drivers right now.",
-    secondaryCta: "See how it works",
-    secondaryHref: "/#find",
-    availableNote: "Android app · direct download (APK)",
-    comingSoonNote: "Android only for now · coming soon",
   },
 
   // Zone 2: a car loops the block, then goes straight to a free bay.
@@ -181,18 +177,96 @@ export const content = {
     available: {
       body: "ParkCity is available for Android as a direct download.",
       button: "Download for Android",
+      // Hero ticket button: small line above, big line below.
+      ticketKicker: "Direct download · APK",
+      ticketLabel: "Download for Android",
       note: "An APK file, not a Play Store link. Android may ask you to allow the install.",
     },
     comingSoon: {
       body: "The app isn't available to download yet. Join the waitlist and we'll email you when it is.",
       button: "Coming soon: join the waitlist",
-      note: "Opens your email app with a short message to us.",
+      ticketKicker: "Coming soon",
+      ticketLabel: "Join the waitlist",
+      // True with JavaScript (the waitlist form) and without (the mailto).
+      note: "We'll email you about ParkCity.",
     },
     waitlistEmail: {
       subject: "ParkCity waitlist",
       body: "Hi ParkCity team,\n\nPlease let me know when the app is available to download.\n\nThanks!",
     },
     navComingSoon: "Join waitlist",
+  },
+
+  // The waitlist form ("Take a ticket"), opened by every "Join waitlist"
+  // button while NEXT_PUBLIC_DOWNLOAD_URL is empty. Honesty: no counts, no
+  // queue position, no ticket number, no launch date. The only promise is
+  // that we'll email them about ParkCity.
+  waitlist: {
+    title: "Take a ticket",
+    intro: "Join the ParkCity waitlist and we'll email you about ParkCity.",
+    machine: "ParkCity · Waitlist",
+    // The machine's display (decorative; the form itself says the same).
+    display: {
+      printing: "Printing ticket",
+      ready: "Fill in your ticket",
+      sending: "Sending",
+      saved: "Ticket saved", // shown only after the server confirmed the save
+      done: "Barrier open",
+      error: "Not saved",
+    },
+    close: "Close",
+    stub: "ParkCity · Waitlist",
+    role: {
+      legend: "Which bay are you?",
+      options: [
+        { value: "driver" as const, label: "Driver", hint: "I need parking" },
+        { value: "owner" as const, label: "Space owner", hint: "I have a space" },
+        { value: "both" as const, label: "Both", hint: "A bit of each" },
+      ],
+    },
+    email: { label: "Email", placeholder: "you@example.com" },
+    name: { label: "Name", optional: "Optional", hint: "First name is enough." },
+    city: {
+      legend: "City",
+      bengaluru: "Bengaluru",
+      other: "Other city",
+      otherLabel: "Which city?",
+      // Why we ask: a demand signal. No promise to launch anywhere.
+      note: "ParkCity is only in Bengaluru right now. Your city tells us where people want it.",
+    },
+    consent: {
+      text: "I agree to ParkCity contacting me about availability.",
+      privacyBefore: "See the",
+      privacyLink: "Privacy Policy",
+      newTab: "(opens in a new tab)",
+    },
+    honeypot: "Leave this field empty",
+    submit: "Print my ticket",
+    sending: "Printing…",
+    errors: {
+      emailRequired: "Enter your email address.",
+      emailInvalid: "That email address doesn't look right. Check it and try again.",
+      nameTooLong: "Keep your name under 80 characters.",
+      cityRequired: "Tell us which city you're in.",
+      cityTooLong: "Keep the city under 80 characters.",
+      consentRequired: "Tick the box so we can email you.",
+      // General errors. The form keeps everything they typed.
+      unavailable: "We couldn't save your ticket just now. Nothing was saved.",
+      offline: "We couldn't reach ParkCity. Check your connection and try again.",
+      tooFast: "That was quicker than we expected. Please try again.",
+      retry: "Try again",
+      mailtoBefore: "Or",
+      mailto: "email us instead",
+    },
+    success: {
+      stamp: "On the list",
+      admit: "Admit one",
+      title: "You're on the list.",
+      body: "We'll email you about ParkCity.",
+      done: "Done",
+      // "Admit one · <role> · <city>". No ticket number, no queue position.
+      roles: { driver: "Driver", owner: "Space owner", both: "Driver and owner" },
+    },
   },
 
   // Only what's true today: no claims about other apps, no promises about
