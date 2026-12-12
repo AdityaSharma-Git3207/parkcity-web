@@ -12,10 +12,11 @@ export const siteUrl = rawSiteUrl.replace(/\/+$/, "");
 
 export const site = {
   name: "ParkCity",
-  company: "OmnyKaa LLP",
+  // Parent company, linked from the footer line "A product of OmnyKaa".
+  company: "OmnyKaa",
   companyUrl: "https://omnykaa.com",
-  companyLabel: "omnykaa.com",
-  email: "hello@omnykaa.com",
+  // Main contact address: footer, waitlist fallback and error messages.
+  email: "support@park-city.in",
 
   // Public legal pages. These are the URLs the mobile app already links to.
   // Set either to "" to hide that link in the footer.

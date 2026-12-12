@@ -1,6 +1,6 @@
 # ParkCity landing page
 
-Marketing site for **ParkCity**, a product of OmnyKaa LLP. It is a standalone
+Marketing site for **ParkCity**. It is a standalone
 Next.js project, separate from the mobile app in `../ParkCity/`. It has its own
 dependencies and deploys on its own.
 
@@ -147,7 +147,7 @@ because the image renderer can't read CSS variables. The renderer needs a TTF,
 not the woff2 that browsers get, so a copy of the app's font lives in
 `assets/fonts/` with its SIL Open Font License.
 
-Company details (email, omnykaa.com link, privacy and terms URLs) are in
+Site details (support email, OmnyKaa link, privacy and terms URLs) are in
 **`lib/site.ts`**. To hide the Privacy or Terms link in the footer, set its URL to
 `""`.
 
@@ -166,7 +166,7 @@ NEXT_PUBLIC_DOWNLOAD_URL=https://example.com/path/parkcity.apk
   link to the APK, with a short note that it isn't a Play Store link.
 - **Empty or invalid**: buttons read "Coming soon: join the waitlist" (navbar:
   "Join waitlist") and open the waitlist form (next section). Without
-  JavaScript they fall back to a mailto to hello@omnykaa.com.
+  JavaScript they fall back to a mailto to support@park-city.in.
 
 `NEXT_PUBLIC_*` values are **baked in at build time**. After changing one in
 Vercel, **redeploy** for it to take effect.

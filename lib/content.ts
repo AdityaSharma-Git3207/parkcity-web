@@ -304,10 +304,10 @@ export const content = {
 
   footer: {
     tagline: "Intelligence in every space.",
-    byline: "ParkCity by",
+    byline: "A product of",
     privacy: "Privacy",
     terms: "Terms",
-    rights: "OmnyKaa LLP",
+    rights: "ParkCity",
     backToTop: "Back to top",
     // The huge faint wordmark (decorative, aria-hidden).
     wordmark: "PARKCITY",

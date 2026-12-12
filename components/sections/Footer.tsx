@@ -19,12 +19,14 @@ async function CopyrightYear() {
 export function Footer() {
   const { footer, nav } = content;
 
-  const links = [
+  const contactLinks = [
     { label: site.email, href: contactMailto },
-    { label: site.companyLabel, href: site.companyUrl },
     { label: footer.privacy, href: site.privacyUrl },
     { label: footer.terms, href: site.termsUrl },
   ].filter((link) => link.href); // empty URLs are hidden
+
+  // Page sections (same list as the navbar), then contact and legal.
+  const columns = [nav.links, contactLinks];
 
   return (
     <footer data-nav-theme="night" className="relative overflow-hidden border-t border-night-line bg-night text-night-text">
@@ -48,20 +50,22 @@ export function Footer() {
             </p>
           </div>
 
-          <nav aria-label={nav.footerLabel}>
-            <ul className="flex flex-col gap-3 md:items-end">
-              {links.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    rel={link.href.startsWith("http") ? "noopener" : undefined}
-                    className="text-small text-night-muted transition-colors duration-300 hover:text-night-text"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <nav aria-label={nav.footerLabel} className="flex justify-between gap-8 md:gap-20">
+            {columns.map((links, index) => (
+              <ul key={index} className="flex flex-col gap-3 last:items-end">
+                {links.map((link) => (
+                  <li key={link.href}>
+                    <a
+                      href={link.href}
+                      rel={link.href.startsWith("http") ? "noopener" : undefined}
+                      className="text-small text-night-muted transition-colors duration-300 hover:text-night-text"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ))}
           </nav>
         </div>
 
