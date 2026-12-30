@@ -315,16 +315,17 @@ export const content = {
 
   legal: {
     privacy: {
-      title: "Privacy policy",
-      description: "ParkCity privacy policy.",
+      title: "Privacy Policy",
+      description: "What data ParkCity collects, why we use it, who processes it, how long we keep it, and your choices and rights.",
     },
     terms: {
-      title: "Terms of use",
-      description: "ParkCity terms of use.",
+      title: "Terms and Conditions",
+      description: "The terms for using the ParkCity Android app and website, including parking, listings, payments and your content.",
     },
-    placeholderLabel: "Placeholder",
-    placeholderBody: "Content to be pasted from the live page.",
-    liveLinkLabel: "Read the current version",
+    deleteAccount: {
+      title: "Delete your account",
+      description: "How to delete your ParkCity account in the app or by email, what is deleted and what is kept.",
+    },
   },
 } as const;
 
