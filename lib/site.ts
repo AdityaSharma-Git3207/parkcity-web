@@ -2,11 +2,10 @@
  * Site-wide constants. Copy for the page lives in lib/content.ts.
  */
 
-// TODO: set NEXT_PUBLIC_SITE_URL to the production domain (for example
-// https://park-city.in) in .env.local and in Vercel. It is used for canonical
-// URLs, Open Graph tags, sitemap.xml and robots.txt. The localhost fallback
-// only exists so local builds work before the domain is decided.
-const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
+// Used for canonical URLs, Open Graph tags, sitemap.xml and robots.txt.
+// Defaults to the live domain (park-city.in redirects to the www address).
+// NEXT_PUBLIC_SITE_URL overrides it at build time.
+const rawSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.park-city.in";
 
 export const siteUrl = rawSiteUrl.replace(/\/+$/, "");
 
@@ -18,8 +17,9 @@ export const site = {
   // Main contact address: footer, waitlist fallback and error messages.
   email: "support@park-city.in",
 
-  // Public legal pages. These are the URLs the mobile app already links to.
+  // Legal pages, linked in the footer and from the mobile app. /delete-account is
+  // deliberately not in the footer.
   // Set either to "" to hide that link in the footer.
-  privacyUrl: "https://park-city.in/privacy",
-  termsUrl: "https://park-city.in/terms",
+  privacyUrl: "/privacy",
+  termsUrl: "/terms",
 } as const;

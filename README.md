@@ -37,7 +37,7 @@ Copy `.env.example` to `.env.local`. All four are optional for a local build.
 
 | Variable | Exposed to browser | Read | Effect |
 |---|---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | yes | build time | Canonical, Open Graph, sitemap and robots URLs. Falls back to `http://localhost:3000` |
+| `NEXT_PUBLIC_SITE_URL` | yes | build time | Canonical, Open Graph, sitemap and robots URLs. Falls back to `https://www.park-city.in` |
 | `NEXT_PUBLIC_DOWNLOAD_URL` | yes | build time | Set: APK download buttons. Empty: waitlist buttons and form |
 | `SUPABASE_URL` | **no** | request time | Waitlist storage. Missing: the form answers 503 with the email fallback |
 | `SUPABASE_SERVICE_ROLE_KEY` | **no** | request time | Same |
@@ -62,12 +62,12 @@ app/
   opengraph-image.tsx   Social share image (1200×630), generated at build time
   sitemap.ts robots.ts  sitemap.xml and robots.txt
   icon.png apple-icon.png   Favicons (copied from the app's assets)
-  privacy/ terms/       PLACEHOLDER legal pages (see below)
+  privacy/ terms/ delete-account/   Legal pages (see below)
   api/waitlist/route.ts Waitlist endpoint (validation, spam checks)
 assets/fonts/           Barlow Condensed SemiBold TTF + OFL licence (OG image only)
 components/
   sections/             One file per zone: Navbar Hero Circling Find Bays
-                        YourSpace Exit Faq Footer (+ LegalPlaceholder)
+                        YourSpace Exit Faq Footer (+ LegalPage)
   scenes/               The SVG drawings (…Lot, …Map) and their GSAP
                         timelines (…Motion); LotCar, MapCar, SceneSteps,
                         TicketGate (the barrier)
@@ -79,7 +79,7 @@ components/
                         loaded) + WaitlistDialog (lazy chunk)
 lib/
   content.ts            ALL page copy
-  site.ts               Site URL, company name, email, privacy and terms URLs
+  site.ts               Site URL, company name, email, legal page URLs
   config.ts             Download link logic (APK vs waitlist), mailtos
   motion.ts             Lazy GSAP loader, onMotionReady, shared media queries
   scene.ts              Scene timeline helper (desktop scrub / mobile one-shot)
@@ -147,8 +147,8 @@ because the image renderer can't read CSS variables. The renderer needs a TTF,
 not the woff2 that browsers get, so a copy of the app's font lives in
 `assets/fonts/` with its SIL Open Font License.
 
-Site details (support email, OmnyKaa link, privacy and terms URLs) are in
-**`lib/site.ts`**. To hide the Privacy or Terms link in the footer, set its URL to
+Site details (support email, OmnyKaa link, legal page URLs) are in
+**`lib/site.ts`**. To hide a legal link in the footer, set its URL to
 `""`.
 
 ## Set the download link
@@ -250,29 +250,19 @@ Vercel Firewall rate limiting on `/api/waitlist`, or Cloudflare Turnstile.**
 ## Set the site URL
 
 `NEXT_PUBLIC_SITE_URL` (no trailing slash) drives canonical URLs, Open Graph
-URLs, `sitemap.xml` and `robots.txt`. **TODO:** set it once the production
-domain is decided. Until then it falls back to `http://localhost:3000`, which is
-fine locally but **wrong in production**.
+URLs, `sitemap.xml` and `robots.txt`. When empty it falls back to the live
+domain, `https://www.park-city.in` (`park-city.in` redirects there).
 
-## Privacy and terms pages: read before changing DNS
+## Legal pages
 
-The mobile app links to **https://park-city.in/privacy** and
-**https://park-city.in/terms**, which are live today. The footer links to those
-URLs.
+`/privacy`, `/terms` and `/delete-account` hold the legal text in their
+`page.tsx` files and share `components/sections/LegalPage.tsx`. The mobile app
+links to **https://park-city.in/privacy** and **https://park-city.in/terms**, so
+keep those paths. When the privacy or terms text changes, update its "Last
+updated" date too.
 
-`app/privacy/page.tsx` and `app/terms/page.tsx` are **placeholders only**. They
-say "Content to be pasted from the live page", are `noindex`, and are left out
-of `sitemap.ts`.
-
-> ⚠️ **Do not point park-city.in at this project until both routes contain the
-> real legal text.** Otherwise the app's privacy and terms links will open
-> placeholder pages.
-
-Once the real text is in:
-1. Remove `robots: { index: false … }` from each page's metadata.
-2. Add `/privacy` and `/terms` to `app/sitemap.ts`.
-3. Optionally point `privacyUrl` and `termsUrl` in `lib/site.ts` to `/privacy`
-   and `/terms`.
+`/delete-account` is deliberately not in the footer. It must stay
+public, because Google Play needs a deletion page that opens without the app.
 
 ## Deploy on Vercel
 
@@ -287,8 +277,7 @@ Once the real text is in:
    the waitlist, also add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`
    (server-only; Production at least).
 5. Deploy. After changing any `NEXT_PUBLIC_*` variable, redeploy.
-6. Add your domain under **Settings → Domains**. Read the privacy and terms
-   warning above first.
+6. Add your domain under **Settings → Domains**.
 
 ## Design tokens
 
