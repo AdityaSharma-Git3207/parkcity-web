@@ -41,7 +41,7 @@ export const content = {
     // Two lines, one sentence each.
     titleLines: ["Circle less.", "Park sooner."],
     subtitle:
-      "ParkCity shows parking near where you're going. Every spot shows how well it's confirmed, and free slots appear when a spot shares them. Free for drivers right now.",
+      "ParkCity shows parking near where you're going. Every spot shows how well it's confirmed, and free slots appear when a spot shares them. Free to use right now.",
   },
 
   // Zone 2: a car loops the block, then goes straight to a free bay.
@@ -105,8 +105,8 @@ export const content = {
       {
         tone: "community" as const,
         badges: ["Community reported"],
-        title: "Reported by drivers",
-        body: "Several drivers reported the same thing about this spot, such as a corrected price, so we updated it.",
+        title: "Reported by users",
+        body: "Several users reported the same thing about this spot, such as a corrected price, so we updated it.",
       },
       {
         tone: "unconfirmed" as const,
@@ -118,18 +118,18 @@ export const content = {
     upgradeTitle: "How a spot gets confirmed",
     upgrade: [
       "Owners claim their spot with three photos taken at the location, and the claim is reviewed.",
-      "Drivers report wrong prices, closures and wrong locations. When several reports agree, the spot is updated.",
+      "Users report wrong prices, closures and wrong locations. When several reports agree, the spot is updated.",
       "Confirmed spots are shown higher in your results.",
     ],
   },
 
   // Zone 5 (dusk): an owner's space comes together, then is stamped
-  // "reviewed before drivers see it". Say that about review and nothing
+  // "reviewed before it goes live". Say that about review and nothing
   // more. No money, earnings or payout wording or imagery.
   yourSpace: {
     eyebrow: "For parking owners",
     title: "Have a parking space that sits empty?",
-    lead: "List it on ParkCity so drivers nearby can find it. You set the details.",
+    lead: "List it on ParkCity so people nearby can find it. You set the details.",
     stepLabel: "Step",
     steps: [
       {
@@ -146,11 +146,11 @@ export const content = {
       },
       {
         title: "Submit it",
-        body: "Listings are reviewed before drivers see them.",
+        body: "We review every listing before it goes live.",
       },
     ],
     // The stamp on the drawing. Decorative; the step above says the same.
-    stamp: { title: "Reviewed", note: "before drivers see it" },
+    stamp: { title: "Reviewed", note: "before it goes live" },
     more: [
       {
         title: "Keep it current",
@@ -200,10 +200,10 @@ export const content = {
   // The waitlist form ("Take a ticket"), opened by every "Join waitlist"
   // button while NEXT_PUBLIC_DOWNLOAD_URL is empty. Honesty: no counts, no
   // queue position, no ticket number, no launch date. The only promise is
-  // that we'll email them about ParkCity.
+  // that we'll email them when the app is ready.
   waitlist: {
     title: "Take a ticket",
-    intro: "Join the ParkCity waitlist and we'll email you about ParkCity.",
+    intro: "Join the waitlist and we'll email you when the app is ready.",
     machine: "ParkCity · Waitlist",
     // The machine's display (decorative; the form itself says the same).
     display: {
@@ -219,7 +219,7 @@ export const content = {
     role: {
       legend: "Which bay are you?",
       options: [
-        { value: "driver" as const, label: "Driver", hint: "I need parking" },
+        { value: "driver" as const, label: "Need parking", hint: "I want a spot" },
         { value: "owner" as const, label: "Space owner", hint: "I have a space" },
         { value: "both" as const, label: "Both", hint: "A bit of each" },
       ],
@@ -265,7 +265,7 @@ export const content = {
       body: "We'll email you about ParkCity.",
       done: "Done",
       // "Admit one · <role> · <city>". No ticket number, no queue position.
-      roles: { driver: "Driver", owner: "Space owner", both: "Driver and owner" },
+      roles: { driver: "User", owner: "Space owner", both: "User and owner" },
     },
   },
 
@@ -277,7 +277,7 @@ export const content = {
     items: [
       {
         q: "Is ParkCity free?",
-        a: "Free for drivers right now.",
+        a: "Yes, it's free to use right now.",
       },
       {
         q: "Which cities does ParkCity cover?",
@@ -285,11 +285,11 @@ export const content = {
       },
       {
         q: "What does “Google · Unconfirmed” mean?",
-        a: "The spot comes from Google map data and nobody has confirmed its details yet. Treat the price and hours as a guide, and check when you arrive. Field verified and Owner confirmed spots have confirmed details; Community reported means several drivers reported the same thing.",
+        a: "The spot comes from Google map data and nobody has confirmed its details yet. Treat the price and hours as a guide, and check when you arrive. Field verified and Owner confirmed spots have confirmed details; Community reported means several users reported the same thing.",
       },
       {
         q: "How do I list my parking space?",
-        a: "In the app, open Profile and tap List a Parking Spot. Add the address, photos, number of spaces, hours and your hourly rate, then submit it. Listings are reviewed before drivers see them.",
+        a: "In the app, open Profile and tap List a Parking Spot. Add the address, photos, number of spaces, hours and your hourly rate, then submit it. We review every listing before it goes live.",
       },
       {
         q: "Is ParkCity on iPhone?",
@@ -297,7 +297,7 @@ export const content = {
       },
       {
         q: "What if a spot's information is wrong?",
-        a: "Open the spot and tap Report an issue. Pick what's wrong (incorrect pricing, permanently closed, incorrect location, unsafe, or other) and add a photo if you like. You need to be signed in. When several drivers report the same thing, the spot is updated.",
+        a: "Open the spot and tap Report an issue. Pick what's wrong (incorrect pricing, permanently closed, incorrect location, unsafe, or other) and add a photo if you like. You need to be signed in. When several users report the same thing, the spot is updated.",
       },
     ],
   },

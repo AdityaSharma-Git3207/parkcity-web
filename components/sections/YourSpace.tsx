@@ -7,7 +7,7 @@ import { YourSpaceMotion } from "@/components/scenes/YourSpaceMotion";
 /**
  * Zone 5, Your space (dusk): listing a parking space. The navbar turns to
  * night glass over this section (data-nav-theme). The stamp says only that
- * listings are reviewed before drivers see them.
+ * listings are reviewed before users see them.
  */
 export function YourSpace() {
   const { yourSpace } = content;
